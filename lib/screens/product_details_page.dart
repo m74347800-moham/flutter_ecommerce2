@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../model/product.dart';
 import '../providers/cart_provider.dart';
 import '../providers/favorite_provider.dart';
+import '../providers/product_provider.dart';
 
 class ProductDetailsPage extends StatelessWidget {
   final Product product;
@@ -13,10 +14,20 @@ class ProductDetailsPage extends StatelessWidget {
     required this.product,
   });
 
+  void showOfflineMessage(BuildContext context) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text("لا يمكنك تنفيذ هذا الإجراء بدون إنترنت"),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final favoriteProvider = context.watch<FavoriteProvider>();
+    final productProvider = context.watch<ProductProvider>();
     final isFavorite = favoriteProvider.isFavorite(product);
+    final isOffline = productProvider.isOffline;
 
     return Scaffold(
       backgroundColor: const Color(0xffFBF7F0),
@@ -35,6 +46,11 @@ class ProductDetailsPage extends StatelessWidget {
         actions: [
           IconButton(
             onPressed: () {
+              if (isOffline) {
+                showOfflineMessage(context);
+                return;
+              }
+
               favoriteProvider.toggleFavorite(product);
             },
             icon: Icon(
@@ -52,8 +68,26 @@ class ProductDetailsPage extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                if (isOffline)
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(12),
+                    margin: const EdgeInsets.only(bottom: 12),
+                    decoration: BoxDecoration(
+                      color: const Color(0xffF3E8D8),
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    child: const Text(
+                      "أنت بدون إنترنت، لا يمكنك الإضافة للسلة أو المفضلة",
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: Color(0xff1E1A17),
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
                 Container(
-                  height: 250,
+                  height: 240,
                   width: double.infinity,
                   decoration: BoxDecoration(
                     color: Colors.white,
@@ -79,9 +113,7 @@ class ProductDetailsPage extends StatelessWidget {
                     ),
                   ),
                 ),
-
-                const SizedBox(height: 20),
-
+                const SizedBox(height: 18),
                 Text(
                   product.name,
                   maxLines: 1,
@@ -92,9 +124,7 @@ class ProductDetailsPage extends StatelessWidget {
                     color: Color(0xff1E1A17),
                   ),
                 ),
-
                 const SizedBox(height: 6),
-
                 Text(
                   product.category,
                   style: const TextStyle(
@@ -102,9 +132,7 @@ class ProductDetailsPage extends StatelessWidget {
                     fontSize: 15,
                   ),
                 ),
-
                 const SizedBox(height: 10),
-
                 Text(
                   "\$${product.price.toStringAsFixed(0)}",
                   style: const TextStyle(
@@ -113,9 +141,7 @@ class ProductDetailsPage extends StatelessWidget {
                     fontWeight: FontWeight.w900,
                   ),
                 ),
-
                 const SizedBox(height: 18),
-
                 const Text(
                   "الوصف",
                   style: TextStyle(
@@ -124,9 +150,7 @@ class ProductDetailsPage extends StatelessWidget {
                     color: Color(0xff1E1A17),
                   ),
                 ),
-
                 const SizedBox(height: 8),
-
                 Expanded(
                   child: Text(
                     product.description,
@@ -137,13 +161,13 @@ class ProductDetailsPage extends StatelessWidget {
                     ),
                   ),
                 ),
-
                 SizedBox(
                   width: double.infinity,
                   height: 58,
                   child: ElevatedButton.icon(
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xff1E1A17),
+                      backgroundColor:
+                          isOffline ? Colors.grey : const Color(0xff1E1A17),
                       foregroundColor: const Color(0xffD4AF37),
                       elevation: 0,
                       shape: RoundedRectangleBorder(
@@ -151,6 +175,11 @@ class ProductDetailsPage extends StatelessWidget {
                       ),
                     ),
                     onPressed: () {
+                      if (isOffline) {
+                        showOfflineMessage(context);
+                        return;
+                      }
+
                       context.read<CartProvider>().addToCart(product);
 
                       ScaffoldMessenger.of(context).showSnackBar(

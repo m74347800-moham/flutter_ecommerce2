@@ -37,7 +37,9 @@ class CategoriesPage extends StatelessWidget {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (_) => CategoryProductsPage(category: category),
+                      builder: (_) => CategoryProductsPage(
+                        category: category,
+                      ),
                     ),
                   );
                 },
@@ -56,28 +58,20 @@ class CategoriesPage extends StatelessWidget {
                     ),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withOpacity(0.14),
-                        blurRadius: 22,
-                        offset: const Offset(0, 12),
+                        color: Colors.black.withOpacity(0.12),
+                        blurRadius: 20,
+                        offset: const Offset(0, 10),
                       ),
                     ],
                   ),
                   child: Row(
                     children: [
-                      Container(
-                        width: 58,
-                        height: 58,
-                        decoration: BoxDecoration(
-                          color: Colors.white.withOpacity(0.12),
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        child: const Icon(
-                          Icons.spa_outlined,
-                          color: Color(0xffD4AF37),
-                          size: 32,
-                        ),
+                      const Icon(
+                        Icons.spa_outlined,
+                        color: Color(0xffD4AF37),
+                        size: 38,
                       ),
-                      const SizedBox(width: 16),
+                      const SizedBox(width: 18),
                       Expanded(
                         child: Text(
                           category,

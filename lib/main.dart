@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import 'providers/cart_provider.dart';
 import 'providers/favorite_provider.dart';
+import 'providers/product_provider.dart';
 import 'screens/main_layout.dart';
 
 void main() {
@@ -16,12 +17,9 @@ class PerfumeApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
-        ChangeNotifierProvider<CartProvider>(
-          create: (_) => CartProvider(),
-        ),
-        ChangeNotifierProvider<FavoriteProvider>(
-          create: (_) => FavoriteProvider(),
-        ),
+        ChangeNotifierProvider(create: (_) => CartProvider()),
+        ChangeNotifierProvider(create: (_) => FavoriteProvider()),
+        ChangeNotifierProvider(create: (_) => ProductProvider()),
       ],
       child: const MaterialApp(
         debugShowCheckedModeBanner: false,

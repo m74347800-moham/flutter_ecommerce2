@@ -1,15 +1,27 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../providers/cart_provider.dart';
+import '../providers/product_provider.dart';
 import 'checkout_page.dart';
 
 class CartPage extends StatelessWidget {
   const CartPage({super.key});
 
+  void showOfflineMessage(BuildContext context) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text("لا يمكنك تعديل السلة بدون إنترنت"),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final cart = context.watch<CartProvider>();
+    final productProvider = context.watch<ProductProvider>();
+    final isOffline = productProvider.isOffline;
 
     return Scaffold(
       backgroundColor: const Color(0xffFBF7F0),
@@ -37,6 +49,24 @@ class CartPage extends StatelessWidget {
                 )
               : Column(
                   children: [
+                    if (isOffline)
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(12),
+                        margin: const EdgeInsets.fromLTRB(22, 8, 22, 8),
+                        decoration: BoxDecoration(
+                          color: const Color(0xffF3E8D8),
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        child: const Text(
+                          "أنت بدون إنترنت، يمكنك مشاهدة السلة فقط",
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            color: Color(0xff1E1A17),
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
                     Expanded(
                       child: ListView.builder(
                         padding: const EdgeInsets.fromLTRB(22, 18, 22, 12),
@@ -62,13 +92,19 @@ class CartPage extends StatelessWidget {
                               children: [
                                 ClipRRect(
                                   borderRadius: BorderRadius.circular(18),
-                                  child: Image.network(
-                                    item.product.image,
+                                  child: CachedNetworkImage(
+                                    imageUrl: item.product.image,
                                     width: 92,
                                     height: 92,
                                     fit: BoxFit.cover,
-                                    errorBuilder:
-                                        (context, error, stackTrace) {
+                                    placeholder: (context, url) {
+                                      return Container(
+                                        width: 92,
+                                        height: 92,
+                                        color: const Color(0xffF3E8D8),
+                                      );
+                                    },
+                                    errorWidget: (context, url, error) {
                                       return Container(
                                         width: 92,
                                         height: 92,
@@ -109,19 +145,23 @@ class CartPage extends StatelessWidget {
                                       Row(
                                         children: [
                                           InkWell(
-                                            borderRadius:
-                                                BorderRadius.circular(20),
                                             onTap: () {
+                                              if (isOffline) {
+                                                showOfflineMessage(context);
+                                                return;
+                                              }
+
                                               cart.decrease(item.product);
                                             },
-                                            child: const Icon(
+                                            child: Icon(
                                               Icons.remove_circle_outline,
-                                              color: Color(0xff1E1A17),
+                                              color: isOffline
+                                                  ? Colors.grey
+                                                  : const Color(0xff1E1A17),
                                             ),
                                           ),
                                           Padding(
-                                            padding:
-                                                const EdgeInsets.symmetric(
+                                            padding: const EdgeInsets.symmetric(
                                               horizontal: 12,
                                             ),
                                             child: Text(
@@ -134,14 +174,19 @@ class CartPage extends StatelessWidget {
                                             ),
                                           ),
                                           InkWell(
-                                            borderRadius:
-                                                BorderRadius.circular(20),
                                             onTap: () {
+                                              if (isOffline) {
+                                                showOfflineMessage(context);
+                                                return;
+                                              }
+
                                               cart.increase(item.product);
                                             },
-                                            child: const Icon(
+                                            child: Icon(
                                               Icons.add_circle_outline,
-                                              color: Color(0xffC89B3C),
+                                              color: isOffline
+                                                  ? Colors.grey
+                                                  : const Color(0xffC89B3C),
                                             ),
                                           ),
                                         ],
@@ -151,11 +196,18 @@ class CartPage extends StatelessWidget {
                                 ),
                                 IconButton(
                                   onPressed: () {
+                                    if (isOffline) {
+                                      showOfflineMessage(context);
+                                      return;
+                                    }
+
                                     cart.remove(item.product);
                                   },
-                                  icon: const Icon(
+                                  icon: Icon(
                                     Icons.delete_outline,
-                                    color: Color(0xff8A1F1F),
+                                    color: isOffline
+                                        ? Colors.grey
+                                        : const Color(0xff8A1F1F),
                                   ),
                                 ),
                               ],
@@ -170,13 +222,6 @@ class CartPage extends StatelessWidget {
                       decoration: BoxDecoration(
                         color: Colors.white,
                         borderRadius: BorderRadius.circular(28),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withOpacity(0.07),
-                            blurRadius: 18,
-                            offset: const Offset(0, 10),
-                          ),
-                        ],
                       ),
                       child: Column(
                         children: [
@@ -191,7 +236,9 @@ class CartPage extends StatelessWidget {
                             height: 58,
                             child: ElevatedButton(
                               style: ElevatedButton.styleFrom(
-                                backgroundColor: const Color(0xff1E1A17),
+                                backgroundColor: isOffline
+                                    ? Colors.grey
+                                    : const Color(0xff1E1A17),
                                 foregroundColor: const Color(0xffD4AF37),
                                 elevation: 0,
                                 shape: RoundedRectangleBorder(
@@ -199,6 +246,17 @@ class CartPage extends StatelessWidget {
                                 ),
                               ),
                               onPressed: () {
+                                if (isOffline) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    const SnackBar(
+                                      content: Text(
+                                        "لا يمكنك إتمام الطلب بدون إنترنت",
+                                      ),
+                                    ),
+                                  );
+                                  return;
+                                }
+
                                 Navigator.push(
                                   context,
                                   MaterialPageRoute(
